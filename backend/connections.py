@@ -1,45 +1,47 @@
 import redis
 import pymongo
 import mysql.connector
+import os
+from dotenv import load_dotenv
 
-# Redis connection
+# load environment variables from .env file
+load_dotenv()
+
+# Redis connection - connects to default local instance
 def get_redis():
     try:
-        r = redis.Redis(host='localhost', port=6379, decode_responses=True)
-        r.ping()
-        print(" Redis connected")
-        return r
+        client = redis.Redis(host='localhost', port=6379, decode_responses=True)
+        client.ping()
+        return client
     except Exception as e:
-        print(f" Redis connection failed: {e}")
-        return None
+        raise ConnectionError(f"Redis connection failed: {e}")
 
-# MongoDB connection
+# MongoDB connection - connects to default local instance
 def get_mongo():
     try:
         client = pymongo.MongoClient("mongodb://localhost:27017/", serverSelectionTimeoutMS=3000)
         client.server_info()
-        print(" MongoDB connected")
         return client
     except Exception as e:
-        print(f" MongoDB connection failed: {e}")
-        return None
+        raise ConnectionError(f"MongoDB connection failed: {e}")
 
-# MySQL connection
+# MySQL connection - password loaded from .env file
 def get_mysql():
     try:
         conn = mysql.connector.connect(
             host="localhost",
             user="root",
-            password="Hadjer2003/*" 
+            password=os.getenv("MYSQL_PASSWORD")
         )
-        print(" MySQL connected")
         return conn
     except Exception as e:
-        print(f" MySQL connection failed: {e}")
-        return None
+        raise ConnectionError(f"MySQL connection failed: {e}")
 
-# Test all connections
+# test all connections
 if __name__ == "__main__":
     get_redis()
+    print("Redis connected")
     get_mongo()
+    print("MongoDB connected")
     get_mysql()
+    print("MySQL connected")
